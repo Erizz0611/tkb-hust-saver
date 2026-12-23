@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lưu &amp; Khôi phục TKB HUST — Bookmarklet tự cập nhật</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f0fdf4;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 28px rgba(21, 128, 61, 0.1);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #166534;
+    }
+    .sub {
+      margin: 0 0 20px;
+      color: #475569;
+      font-size: 14px;
+    }
+    .drag-box {
+      padding: 24px 16px;
+      background: linear-gradient(145deg, #f0fdf4, #dcfce7);
+      border: 2px dashed #16a34a;
+      border-radius: 12px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    a.bm-btn {
+      display: inline-block;
+      background: linear-gradient(145deg, #16a34a, #15803d);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+      cursor: grab;
+    }
+    a.bm-btn:hover { background: #15803d; }
+    .hint {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: #475569;
+    }
+    h2 {
+      font-size: 17px;
+      color: #166534;
+      margin: 24px 0 10px;
+    }
+    ol, ul { padding-left: 20px; margin: 0; }
+    li { margin-bottom: 8px; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      height: 76px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      resize: vertical;
+    }
+    button.copy {
+      margin-top: 8px;
+      background: #0ea5e9;
+      color: #ffffff;
+      border: 0;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.copy:hover { background: #0284c7; }
+    .warn {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #854d0e;
+    }
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📚 Lưu &amp; Khôi phục TKB HUST</h1>
+    <p class="sub">
+      Bookmarklet hỗ trợ lưu toàn bộ môn học, từng mã lớp đã chọn, buổi nghỉ, cài đặt nâng cao và file Excel trên
+      <a href="https://hungitb.github.io/tkb-hust/" target="_blank" rel="noopener">hungitb.github.io/tkb-hust</a>.
+      <b>Tự động nhận bản cập nhật mới nhất từ GitHub</b>, chỉ cần cài 1 lần duy nhất!
+    </p>
+
+    <div class="drag-box">
+      <a id="bm-link" class="bm-btn" href="#">📚 Lưu/Khôi phục TKB HUST</a>
+      <p class="hint">
+        Bấm <code>Ctrl + Shift + B</code> để hiện Thanh dấu trang, rồi <b>giữ chuột trái kéo nút xanh trên thả lên thanh dấu trang</b>.
+      </p>
+    </div>
+
+    <div id="local-warn" class="warn">
+      Bạn đang mở file trực tiếp từ máy tính (<code>file://</code>). Hãy push thư mục này lên GitHub và bật <b>GitHub Pages</b>, sau đó mở link <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/</code> để lấy nút Bookmarklet tự cập nhật!
+    </div>
+
+    <h2>Hoặc copy mã 1 dòng (tự tạo dấu trang thủ công)</h2>
+    <textarea id="bm-code" readonly></textarea>
+    <button id="copy-btn" class="copy" type="button">Copy mã Bookmarklet</button>
+
+    <h2>Cách sử dụng</h2>
+    <ol>
+      <li>Mở <a href="https://hungitb.github.io/tkb-hust/" target="_blank" rel="noopener">https://hungitb.github.io/tkb-hust/</a> và bấm vào nút <b>📚 Lưu/Khôi phục TKB HUST</b> trên thanh dấu trang.</li>
+      <li><b>💾 Lưu trạng thái:</b> Lưu toàn bộ môn, từng lớp đã tích/bỏ tích, buổi nghỉ và cài đặt nâng cao vào trình duyệt.</li>
+      <li><b>📂 Lưu file Excel (.xlsx):</b> Lưu riêng file TKB vào trình duyệt 1 lần (không làm mất các môn đang mở) để lần sau tự nạp lại.</li>
+      <li><b>♻️ Khôi phục:</b> Khi mở lại trang vào hôm sau, mở tool và bấm nút này để khôi phục lại toàn bộ như cũ.</li>
+    </ol>
+
+    <div class="footer">Made by hminh <span style="color:#f43f5e;">&#9829;</span></div>
+  </div>
+
+  <script>
+    (function () {
+      var scriptUrl = new URL('tkb-saver.js', location.href).href;
+      if (location.protocol === 'file:') {
+        document.getElementById('local-warn').style.display = 'block';
+        scriptUrl = 'https://<USERNAME>.github.io/<REPO>/tkb-saver.js';
+      }
+      var loader =
+        "javascript:(function(){" +
+        "if(!location.href.includes('hungitb.github.io/tkb-hust'))return alert('Bookmarklet này chỉ dùng trên https://hungitb.github.io/tkb-hust/');" +
+        "var s=document.createElement('script');" +
+        "s.src='" + scriptUrl + "?t='+Date.now();" +
+        "s.onerror=function(){alert('Không tải được tool TKB HUST từ GitHub!');};" +
+        "document.head.appendChild(s);" +
+        "})();";
+
+      var link = document.getElementById('bm-link');
+      var box = document.getElementById('bm-code');
+      var btn = document.getElementById('copy-btn');
+
+      link.href = loader;
+      box.value = loader;
+      btn.onclick = function () {
+        navigator.clipboard.writeText(box.value).then(function () {
+          btn.textContent = 'Đã copy mã!';
+          setTimeout(function () { btn.textContent = 'Copy mã Bookmarklet'; }, 2000);
+        });
+      };
+    })();
+  </script>
+</body>
+</html>
